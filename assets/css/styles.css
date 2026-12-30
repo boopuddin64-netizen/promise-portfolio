@@ -231,7 +231,18 @@ button { font: inherit; }
   transition: transform .6s var(--ease);
 }
 .portrait:hover .frame { transform: rotate(0deg) scale(1.01); }
-.frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+/* Cursor reveal: the top photo has a hole (mask) that follows the pointer,
+   and the red alternate sits underneath showing through the hole. */
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.frame { --cx: 50%; --cy: 50%; --r: 0px; transition: transform .6s var(--ease), --r .38s ease-out; cursor: crosshair; touch-action: pan-y; }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.frame .base {
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--cx) var(--cy), transparent 96%, #000 100%);
+          mask-image: radial-gradient(circle var(--r) at var(--cx) var(--cy), transparent 96%, #000 100%);
+}
+.frame .alt { z-index: 0; }
+.frame .base { z-index: 1; }
+.frame:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .tagfloat {
   position: absolute; z-index: 2; white-space: nowrap;
   background: rgba(13, 17, 23, .86); border: 1px solid rgba(255, 255, 255, .12);

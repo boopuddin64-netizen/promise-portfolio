@@ -128,6 +128,38 @@
     });
   }
 
+  /* Portrait reveal: on hover (mouse) the hole follows the pointer.
+     On touch screens a tap opens the reveal at that spot, and a second tap closes it. */
+  document.querySelectorAll('[data-reveal]').forEach(function (frame) {
+    var size = function () { return Math.max(frame.offsetWidth, frame.offsetHeight); };
+    var radius = function () { return Math.round(size() * 0.3) + 'px'; };
+    var place = function (e) {
+      var box = frame.getBoundingClientRect();
+      frame.style.setProperty('--cx', (e.clientX - box.left).toFixed(1) + 'px');
+      frame.style.setProperty('--cy', (e.clientY - box.top).toFixed(1) + 'px');
+    };
+    var on = function (e) {
+      place(e);
+      frame.style.setProperty('--r', radius());
+    };
+    var off = function () { frame.style.setProperty('--r', '0px'); };
+
+    frame.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'mouse') on(e);
+    });
+    frame.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') on(e);
+    });
+    frame.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'mouse') off();
+    });
+    frame.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      var open = frame.style.getPropertyValue('--r') !== '0px' && frame.style.getPropertyValue('--r') !== '';
+      if (open) { off(); } else { on(e); }
+    });
+  });
+
   /* Project carousel: buttons, progress bar and disabled states */
   document.querySelectorAll('.rail-wrap').forEach(function (wrap) {
     var rail = wrap.querySelector('.rail');
