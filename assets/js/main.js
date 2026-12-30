@@ -1,0 +1,164 @@
+/* Progressive enhancement. Every page reads fully without this file. */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* Scroll progress bar + timeline fill */
+  var tl = document.querySelector('.tl');
+
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? window.scrollY / max : 0;
+    root.style.setProperty('--p', p.toFixed(4));
+
+    if (tl && !reduce) {
+      var r = tl.getBoundingClientRect();
+      var start = window.innerHeight * 0.65;
+      var fill = (start - r.top) / r.height;
+      fill = Math.min(1, Math.max(0, fill));
+      tl.style.setProperty('--tl', fill.toFixed(3));
+    }
+  }
+  if (!reduce) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+  } else if (tl) {
+    tl.style.setProperty('--tl', '1');
+  }
+  onScroll();
+
+  /* Floating nav: glider follows hover, focus and the current page */
+  var pill = document.querySelector('.pill');
+  if (pill) {
+    var glider = pill.querySelector('.glider');
+    var links = Array.prototype.slice.call(pill.querySelectorAll('a'));
+    var current = pill.querySelector('[aria-current="page"]') || links[0];
+
+    var moveTo = function (el) {
+      if (!glider || !el) return;
+      glider.style.left = el.offsetLeft + 'px';
+      glider.style.width = el.offsetWidth + 'px';
+    };
+
+    moveTo(current);
+    links.forEach(function (a) {
+      a.addEventListener('mouseenter', function () { moveTo(a); });
+      a.addEventListener('focus', function () { moveTo(a); });
+      a.addEventListener('blur', function () { moveTo(current); });
+    });
+    pill.addEventListener('mouseleave', function () { moveTo(current); });
+    window.addEventListener('resize', function () { moveTo(current); });
+  }
+
+  /* Reveal on scroll */
+  var revealIO = null;
+  if ('IntersectionObserver' in window && !reduce) {
+    revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          revealIO.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  }
+  document.querySelectorAll('.reveal, .tli').forEach(function (el) {
+    if (revealIO) revealIO.observe(el);
+    else el.classList.add('in');
+  });
+
+  /* Count-up numbers */
+  var countEls = document.querySelectorAll('[data-count]');
+  var countUp = function (el) {
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    if (isNaN(target)) return;
+    if (reduce) { el.textContent = target; return; }
+    var start = null;
+    var dur = 1200;
+    el.textContent = '0';
+    var step = function (ts) {
+      if (start === null) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+  };
+  if (countEls.length && 'IntersectionObserver' in window && !reduce) {
+    var countIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          countUp(e.target);
+          countIO.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    countEls.forEach(function (el) { countIO.observe(el); });
+  }
+
+  /* Spotlight that follows the pointer inside dark sections */
+  if (finePointer) {
+    document.querySelectorAll('.dark, .hero').forEach(function (host) {
+      host.addEventListener('pointermove', function (e) {
+        var r = host.getBoundingClientRect();
+        host.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        host.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  /* Folder tiles lean toward the pointer */
+  if (finePointer && !reduce) {
+    document.querySelectorAll('.folder').forEach(function (f) {
+      f.addEventListener('pointermove', function (e) {
+        var r = f.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        f.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+        f.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+      });
+      f.addEventListener('pointerleave', function () {
+        f.style.setProperty('--rx', '0deg');
+        f.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  /* Project carousel: buttons, progress bar and disabled states */
+  document.querySelectorAll('.rail-wrap').forEach(function (wrap) {
+    var rail = wrap.querySelector('.rail');
+    var prev = wrap.querySelector('[data-dir="-1"]');
+    var next = wrap.querySelector('[data-dir="1"]');
+    var bar = wrap.querySelector('.rail-bar i');
+    if (!rail) return;
+
+    var stepSize = function () {
+      var card = rail.querySelector('.pcard');
+      return card ? card.offsetWidth + 22 : 300;
+    };
+    var go = function (dir) {
+      rail.scrollBy({ left: dir * stepSize(), behavior: reduce ? 'auto' : 'smooth' });
+    };
+    if (prev) prev.addEventListener('click', function () { go(-1); });
+    if (next) next.addEventListener('click', function () { go(1); });
+
+    var update = function () {
+      var max = rail.scrollWidth - rail.clientWidth;
+      if (bar && rail.scrollWidth > 0) {
+        var visible = rail.clientWidth / rail.scrollWidth;
+        var offset = rail.scrollLeft / rail.scrollWidth;
+        bar.style.width = (visible * 100).toFixed(2) + '%';
+        bar.style.marginLeft = (offset * 100).toFixed(2) + '%';
+      }
+      if (prev) prev.disabled = rail.scrollLeft <= 2;
+      if (next) next.disabled = max <= 2 || rail.scrollLeft >= max - 2;
+    };
+    rail.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+})();
