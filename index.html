@@ -140,12 +140,40 @@
   </div>
 </section>
 
-<section class="section recog" aria-labelledby="recog-title">
-  <div class="wrap">
-    <p class="eyebrow">Recognition</p>
-    <h2 class="h2" id="recog-title">Awards and certificates</h2>
-    <p class="lead">Photos and certificates go here once they are confirmed.</p>
+<section class="sweep" aria-hidden="true" data-sweep>
+  <div class="sweep-stage">
+    <p class="sweep-word" data-sweep-word>PORTFOLIO</p>
   </div>
+</section>
+
+<section class="section portfolio" id="portfolio" aria-labelledby="portfolio-title">
+  <div class="wrap">
+    <p class="eyebrow">Portfolio</p>
+    <h2 class="h2" id="portfolio-title">Projects, certificates and awards</h2>
+    <div class="ptabs" role="tablist" aria-label="Portfolio sections">
+      <button class="ptab" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true" tabindex="0">Projects <span>5</span></button>
+      <button class="ptab" role="tab" id="tab-certs" aria-controls="panel-certs" aria-selected="false" tabindex="-1">Certificates <span>2</span></button>
+      <button class="ptab" role="tab" id="tab-awards" aria-controls="panel-awards" aria-selected="false" tabindex="-1">Awards <span>5</span></button>
+    </div>
+
+    <div class="ppanel" role="tabpanel" id="panel-projects" aria-labelledby="tab-projects">
+      <div class="prail">
+        <article class="pitem"><span class="status">Controlled launch</span><h3>TrimSlot</h3><p>Barber booking app that reconnects customers with their own barber.</p><a href="software.html#projects">Details →</a></article>
+        <article class="pitem"><span class="status">Pre-launch preparation</span><h3>Fixhub</h3><p>Repair requests, quotes and bookings for a repair service.</p><a href="software.html#projects">Details →</a></article>
+        <article class="pitem"><span class="status">Product</span><h3>docmind</h3><p>Scan a document and turn its dates into reminders.</p><a href="software.html#projects">Details →</a></article>
+        <article class="pitem"><span class="status">Training and planning tool</span><h3>Mini-grid EPC simulator</h3><p>A planning tool for mini-grid projects, from design to cost.</p><a href="software.html#projects">Details →</a></article>
+        <article class="pitem"><span class="status">Live</span><h3>PROLED website</h3><p>The company site for PROLED Engineering Services.</p><a href="software.html#projects">Details →</a></article>
+      </div>
+    </div>
+
+    <div class="ppanel" role="tabpanel" id="panel-certs" aria-labelledby="tab-certs" hidden>
+      <div class="prail">
+        <article class="pitem"><span class="status">Diopter / OGTAN</span><h3>Electrical and instrumentation engineering training</h3><p>Completed November 2025. Certificate photo to come.</p><a href="engineering.html">Engineering →</a></article>
+        <article class="pitem"><span class="status">Certificate</span><h3>Certificate to come</h3><p>Photo added once confirmed.</p><a href="engineering.html">Engineering →</a></article>
+      </div>
+    </div>
+
+    <div class="ppanel" role="tabpanel" id="panel-awards" aria-labelledby="tab-awards" hidden>
   <div class="scatter" data-scatter>
     <figure class="scat" style="--x:-330px;--y:30px;--rot:-8deg;--depth:60px"><div class="card"><div class="ph">Photo to come: award 1</div></div></figure>
     <figure class="scat" style="--x:-160px;--y:-60px;--rot:4deg;--depth:90px"><div class="card"><div class="ph">Photo to come: award 2</div></div></figure>
@@ -153,7 +181,10 @@
     <figure class="scat" style="--x:160px;--y:-50px;--rot:6deg;--depth:80px"><div class="card"><div class="ph">Photo to come: certificate 2</div></div></figure>
     <figure class="scat" style="--x:330px;--y:20px;--rot:-5deg;--depth:110px"><div class="card"><div class="ph">Photo to come: award 3</div></div></figure>
   </div>
+    </div>
+  </div>
 </section>
+
 <section class="section mist" aria-labelledby="cap-title">
   <div class="wrap">
     <div class="reveal">

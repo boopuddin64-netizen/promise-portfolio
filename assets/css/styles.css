@@ -74,10 +74,9 @@ button { font: inherit; }
 .pill {
   position: relative; display: flex; gap: 2px; padding: 6px;
   max-width: 100%; border-radius: 999px;
-  background: rgba(13, 17, 23, .8);
+  background: rgba(13, 17, 23, .94);
   border: 1px solid rgba(255, 255, 255, .1);
   box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   pointer-events: auto;
 }
 .pill a {
@@ -222,7 +221,6 @@ button { font: inherit; }
 .portrait::before {
   content: ""; position: absolute; z-index: -1; inset: -4% -6% 8% 6%;
   background: radial-gradient(circle, rgba(0, 153, 255, .42), transparent 66%);
-  filter: blur(28px);
 }
 .frame {
   position: relative; aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden;
@@ -263,7 +261,7 @@ button { font: inherit; }
 
 /* Recognition: photos start stacked and fan out when the section comes into view.
    Scroll adds a sideways shift per card (JS sets --sx). */
-.recog { background: var(--mist); }
+.portfolio { background: var(--mist); }
 .scatter { position: relative; height: 560px; margin-top: 40px; --k: 1; }
 html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .js .scatter { --on: 0; }
@@ -370,7 +368,8 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .js .pcard.in .pbody > .tags { transition-delay: .26s; }
 
 /* Image parallax: the photo sits inside a slightly larger scale so it can move in its frame */
-.fthumb img, .pimg img { will-change: transform; transform: scale(1.12); }
+.fthumb img, .pimg img { transform: scale(1.12); }
+.is-off .hero-bg, .is-off .ticker-track { animation-play-state: paused; }
 
 @media (max-width: 640px) {
   .finner li { font-size: 14px; }
@@ -597,4 +596,59 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
   .nav { transition: none; }
   .nav.is-hidden { translate: none; }
   .pager-next span { transition: none; }
+}
+
+/* Portfolio tabs: projects, certificates, awards */
+.ptabs { display: inline-flex; gap: 6px; margin-top: 28px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; flex-wrap: wrap; }
+.ptab {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; color: var(--muted);
+  padding: 11px 20px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.ptab span { font-size: 12px; background: var(--tint); color: var(--blue-deep); border-radius: 999px; padding: 2px 8px; }
+.ptab[aria-selected="true"] { background: var(--blue); color: #fff; }
+.ptab[aria-selected="true"] span { background: rgba(255, 255, 255, .25); color: #fff; }
+.ptab:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.ppanel { margin-top: 36px; }
+.ppanel[hidden] { display: none; }
+.prail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 320px); gap: 20px;
+  overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 22px; min-width: 0;
+}
+.pitem {
+  scroll-snap-align: start; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.pitem:hover { transform: translateY(-5px); box-shadow: 0 22px 40px rgba(13, 17, 23, .1); }
+.pitem h3 { font-size: 21px; }
+.pitem p { color: var(--muted); font-size: 15px; }
+.pitem a { margin-top: auto; color: var(--blue-deep); font-weight: 700; text-decoration: none; }
+.pitem .status { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-deep); font-weight: 700; }
+
+/* Sweep band: PORTFOLIO slides across as the page scrolls, and the background turns light */
+.sweep { position: relative; height: 170vh; }
+.sweep-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--navy); isolation: isolate; }
+.sweep-stage::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: var(--k, 0); z-index: -1; }
+.sweep-word {
+  position: absolute; top: 50%; left: 0; margin: 0; white-space: nowrap; will-change: transform;
+  translate: 0 -50%; font-family: "Syne", system-ui, sans-serif; font-weight: 800;
+  font-size: clamp(110px, 24vw, 340px); line-height: 1; color: #fff; mix-blend-mode: difference;
+}
+@media (max-width: 640px) {
+  .sweep { height: 130vh; }
+  .sweep-word { font-size: clamp(80px, 30vw, 160px); }
+  .prail { grid-auto-columns: minmax(78%, 80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep { height: auto; }
+  .sweep-stage { position: relative; height: 40vh; }
+  .sweep-stage::after { opacity: 1; }
+  .sweep-word { left: 50%; translate: -50% -50%; }
+}
+
+/* Very narrow phones: the four nav labels must fit inside the screen */
+@media (max-width: 400px) {
+  .nav { top: 10px; }
+  .pill { gap: 0; padding: 4px; }
+  .pill a { padding: 8px 8px; font-size: 13px; }
 }

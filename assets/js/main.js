@@ -151,6 +151,19 @@
   window.addEventListener('scroll', tick, { passive: true });
   window.addEventListener('resize', tick);
 
+  /* Only animate what is on screen. Each watched element gets a _vis flag. */
+  var watchVis = function (el, onChange) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { el._vis = true; return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        el._vis = en.isIntersecting;
+        if (onChange) onChange(en.isIntersecting);
+      });
+    }, { rootMargin: '10% 0px 10% 0px' });
+    io.observe(el);
+  };
+
   var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
   var small = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
   var amp = small ? 0.5 : 1;   /* less movement on phones */
@@ -163,7 +176,11 @@
   var heroText = heroGrid && heroGrid.children[0];
   var heroPortrait = document.querySelector('.portrait');
   if (hero && !reduce) {
+    watchVis(hero, function (on) { hero.classList.toggle('is-off', !on); });
+    var tickerEl = document.querySelector('.ticker');
+    if (tickerEl) watchVis(tickerEl, function (on) { tickerEl.classList.toggle('is-off', !on); });
     addTicker(function () {
+      if (hero._vis === false) return;
       var h = Math.max(1, hero.offsetHeight);
       var y = Math.min(window.scrollY, h * 1.2);
       var p = clamp(window.scrollY / h, 0, 1);
@@ -179,16 +196,26 @@
     });
   }
 
-  /* Image parallax inside frames: the photo moves a little, the frame stays still */
+  /* Image parallax inside frames: the photo moves a little, the frame stays still.
+     All reads happen first, then all writes, so the browser lays out once per frame. */
   var parImgs = document.querySelectorAll('.fthumb img, .pimg img');
   if (parImgs.length && !reduce) {
+    parImgs.forEach(function (img) { watchVis(img.parentElement); });
     addTicker(function () {
       var vh = window.innerHeight;
+      var reads = [];
       parImgs.forEach(function (img) {
-        var box = img.parentElement.getBoundingClientRect();
+        if (img.parentElement._vis === false) return;
+        reads.push({ img: img, t: null, box: img.parentElement.getBoundingClientRect() });
+      });
+      reads.forEach(function (r) {
+        var box = r.box;
         if (box.bottom < 0 || box.top > vh) return;
-        var t = clamp((vh / 2 - (box.top + box.height / 2)) / (vh / 2 + box.height / 2), -1, 1);
-        img.style.transform = 'translate3d(0,' + (t * -6 * amp).toFixed(2) + '%,0) scale(1.12)';
+        r.t = clamp((vh / 2 - (box.top + box.height / 2)) / (vh / 2 + box.height / 2), -1, 1);
+      });
+      reads.forEach(function (r) {
+        if (r.t === null) return;
+        r.img.style.transform = 'translate3d(0,' + (r.t * -6 * amp).toFixed(2) + '%,0) scale(1.12)';
       });
     });
   }
@@ -222,6 +249,51 @@
     });
   }
 
+  /* Portfolio tabs: switch panels, arrow keys move between tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ptab'));
+  var selectTab = function (tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    tab.focus();
+  };
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(t); });
+    t.addEventListener('keydown', function (e) {
+      var n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (n) { e.preventDefault(); selectTab(n); }
+    });
+  });
+
+  /* Sweep: PORTFOLIO slides across while the band scrolls past, and the background turns light */
+  var sweep = document.querySelector('[data-sweep]');
+  var sweepWord = document.querySelector('[data-sweep-word]');
+  if (sweep && sweepWord && !reduce) {
+    var stage = sweep.querySelector('.sweep-stage');
+    var wordW = 0;
+    var measure = function () { wordW = sweepWord.offsetWidth; };
+    measure();
+    window.addEventListener('resize', measure);
+    watchVis(sweep);
+    addTicker(function () {
+      if (sweep._vis === false) return;
+      var box = sweep.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var range = Math.max(1, box.height - vh);
+      var p = clamp(-box.top / range, 0, 1);
+      var from = window.innerWidth * 0.95;
+      var to = -wordW * 0.9;
+      var x = from + (to - from) * p;
+      sweepWord.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      stage.style.setProperty('--k', clamp((p - 0.5) / 0.35, 0, 1).toFixed(3));
+    });
+  }
+
   /* Expandable work cards: one button opens the list, the others step back */
   document.querySelectorAll('.ftoggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -248,8 +320,10 @@
       io.observe(scatter);
     }
     if (!reduce) {
+      watchVis(scatter);
       var cards = scatter.querySelectorAll('.scat');
       var drift = function () {
+        if (scatter._vis === false) return;
         var box = scatter.getBoundingClientRect();
         var centre = box.top + box.height / 2;
         var t = (window.innerHeight / 2 - centre) / (window.innerHeight / 2 + box.height / 2);
