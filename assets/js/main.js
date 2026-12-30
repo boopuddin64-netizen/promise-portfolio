@@ -128,6 +128,47 @@
     });
   }
 
+  /* Hero lettering: scroll-linked. It moves up with the page at a slower rate. */
+  var word = document.querySelector('[data-scroll-word]');
+  if (word && !reduce) {
+    var moveWord = function () {
+      var y = Math.min(window.scrollY, 1400) * 0.61;
+      word.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+    };
+    window.addEventListener('scroll', moveWord, { passive: true });
+    moveWord();
+  }
+
+  /* Recognition: fan out on entry, then drift sideways with scroll */
+  var scatter = document.querySelector('[data-scatter]');
+  if (scatter) {
+    if (reduce || !('IntersectionObserver' in window)) {
+      scatter.classList.add('in');
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { scatter.classList.add('in'); io.disconnect(); }
+        });
+      }, { threshold: 0.3 });
+      io.observe(scatter);
+    }
+    if (!reduce) {
+      var cards = scatter.querySelectorAll('.scat');
+      var drift = function () {
+        var box = scatter.getBoundingClientRect();
+        var centre = box.top + box.height / 2;
+        var t = (window.innerHeight / 2 - centre) / (window.innerHeight / 2 + box.height / 2);
+        t = Math.max(-1, Math.min(1, t));
+        cards.forEach(function (c) {
+          var depth = parseFloat(c.style.getPropertyValue('--depth')) || 60;
+          c.style.setProperty('--sx', (t * depth).toFixed(1) + 'px');
+        });
+      };
+      window.addEventListener('scroll', drift, { passive: true });
+      drift();
+    }
+  }
+
   /* Portrait reveal: on hover (mouse) the hole follows the pointer.
      On touch screens a tap opens the reveal at that spot, and a second tap closes it. */
   document.querySelectorAll('[data-reveal]').forEach(function (frame) {
