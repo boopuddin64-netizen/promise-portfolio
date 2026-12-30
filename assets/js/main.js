@@ -66,7 +66,7 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   }
-  document.querySelectorAll('.reveal, .tli').forEach(function (el) {
+  document.querySelectorAll('.reveal, .tli, .pcard').forEach(function (el) {
     if (revealIO) revealIO.observe(el);
     else el.classList.add('in');
   });
@@ -128,16 +128,73 @@
     });
   }
 
-  /* Hero lettering: scroll-linked. It moves up with the page at a slower rate. */
-  var word = document.querySelector('[data-scroll-word]');
-  if (word && !reduce) {
-    var moveWord = function () {
-      var y = Math.min(window.scrollY, 1400) * 0.61;
-      word.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
-    };
-    window.addEventListener('scroll', moveWord, { passive: true });
-    moveWord();
+  /* Shared scroll loop: every scroll-linked effect runs once per frame */
+  var tickers = [];
+  var queued = false;
+  var runTickers = function () {
+    queued = false;
+    tickers.forEach(function (fn) { fn(); });
+  };
+  var tick = function () {
+    if (!queued) { queued = true; requestAnimationFrame(runTickers); }
+  };
+  var addTicker = function (fn) { tickers.push(fn); fn(); };
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
+
+  var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+  var small = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  var amp = small ? 0.5 : 1;   /* less movement on phones */
+
+  /* Hero layers at different speeds, and the big lettering */
+  var hero = document.querySelector('.hero');
+  var heroGrid = document.querySelector('.hero-grid');
+  var heroBg = document.querySelector('.hero-bg');
+  var heroWord = document.querySelector('[data-scroll-word]');
+  var heroText = heroGrid && heroGrid.children[0];
+  var heroPortrait = document.querySelector('.portrait');
+  if (hero && !reduce) {
+    addTicker(function () {
+      var h = Math.max(1, hero.offsetHeight);
+      var y = Math.min(window.scrollY, h * 1.2);
+      var p = clamp(window.scrollY / h, 0, 1);
+      if (heroBg) heroBg.style.translate = '0 ' + (y * 0.22 * amp).toFixed(1) + 'px';
+      if (heroText) heroText.style.translate = '0 ' + (-y * 0.18 * amp).toFixed(1) + 'px';
+      if (heroPortrait) heroPortrait.style.translate = '0 ' + (y * 0.10 * amp).toFixed(1) + 'px';
+      if (heroGrid) heroGrid.style.opacity = clamp(1 - (p - 0.55) / 0.4, 0, 1).toFixed(3);
+      if (heroWord) {
+        var k = 1 + 0.12 * p;
+        heroWord.style.transform = 'translate3d(0,' + (y * 0.61 * amp).toFixed(1) + 'px,0) scale(' + k.toFixed(3) + ')';
+        heroWord.style.opacity = clamp(1 - (p - 0.4) / 0.5, 0, 1).toFixed(3);
+      }
+    });
   }
+
+  /* Image parallax inside frames: the photo moves a little, the frame stays still */
+  var parImgs = document.querySelectorAll('.fthumb img, .pimg img');
+  if (parImgs.length && !reduce) {
+    addTicker(function () {
+      var vh = window.innerHeight;
+      parImgs.forEach(function (img) {
+        var box = img.parentElement.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > vh) return;
+        var t = clamp((vh / 2 - (box.top + box.height / 2)) / (vh / 2 + box.height / 2), -1, 1);
+        img.style.transform = 'translate3d(0,' + (t * -6 * amp).toFixed(2) + '%,0) scale(1.12)';
+      });
+    });
+  }
+
+  /* Expandable work cards: one button opens the list, the others step back */
+  document.querySelectorAll('.ftoggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.folder');
+      var open = !card.classList.contains('open');
+      card.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var group = card.parentElement;
+      group.classList.toggle('has-open', !!group.querySelector('.folder.open'));
+    });
+  });
 
   /* Recognition: fan out on entry, then drift sideways with scroll */
   var scatter = document.querySelector('[data-scatter]');
@@ -164,8 +221,7 @@
           c.style.setProperty('--sx', (t * depth).toFixed(1) + 'px');
         });
       };
-      window.addEventListener('scroll', drift, { passive: true });
-      drift();
+      addTicker(drift);
     }
   }
 

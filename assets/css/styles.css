@@ -335,6 +335,46 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .fthumb { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--ink); }
 .fthumb img { width: 100%; height: 100%; object-fit: cover; }
 .fopen { color: var(--blue); font-weight: 700; margin-top: auto; }
+.folder h3 { margin: 0; font-size: 26px; }
+.ftitle { color: #fff; text-decoration: none; }
+.ftitle:hover, .ftitle:focus-visible { color: var(--blue); }
+.ftoggle {
+  appearance: none; background: none; cursor: pointer; font: inherit; font-size: 15px; color: #fff;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border: 1px solid #263142; border-radius: 999px; padding: 10px 16px; margin-top: 4px;
+}
+.ftoggle:hover { border-color: var(--blue); }
+.ftoggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.ftog-icon { font-size: 20px; line-height: 1; transition: transform .35s var(--ease); }
+.ftoggle[aria-expanded="true"] .ftog-icon { transform: rotate(45deg); }
+.finside { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.folder.open .finside { grid-template-rows: 1fr; }
+.finner { min-height: 0; overflow: hidden; }
+.finner ul { list-style: none; margin: 0; padding: 6px 0 4px; display: grid; gap: 10px; }
+.finner li { position: relative; padding-left: 18px; color: var(--soft); font-size: 15px; }
+.finner li::before {
+  content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--blue);
+}
+/* Open card leads; the others step back so the open one dominates */
+.folder { transition: transform .4s var(--ease), opacity .4s var(--ease), scale .4s var(--ease); }
+.folders.has-open .folder:not(.open) { opacity: .55; scale: .97; }
+.folder.open .fbody { box-shadow: 0 28px 60px rgba(0, 153, 255, .22); outline: 1px solid rgba(0, 153, 255, .35); }
+
+/* Staged project-card reveal: image, then title, description, meta and tags */
+.js .pcard > * { opacity: 0; translate: 0 18px; transition: opacity .6s var(--ease), translate .6s var(--ease); }
+.js .pcard.in > * { opacity: 1; translate: none; }
+.js .pcard.in .pbody > h3 { transition-delay: .10s; }
+.js .pcard.in .pbody > p { transition-delay: .18s; }
+.js .pcard.in .pbody > .meta { transition-delay: .22s; }
+.js .pcard.in .pbody > .tags { transition-delay: .26s; }
+
+/* Image parallax: the photo sits inside a slightly larger scale so it can move in its frame */
+.fthumb img, .pimg img { will-change: transform; transform: scale(1.12); }
+
+@media (max-width: 640px) {
+  .finner li { font-size: 14px; }
+}
 .fbody .tags { margin-top: 4px; }
 .fbody .tag { background: #18212D; border-color: #263142; color: var(--soft); }
 
@@ -500,4 +540,7 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
   .js .reveal { opacity: 1; translate: none; }
   .tl-line::after { transform: scaleY(1); }
   .folder { transform: none !important; }
+  .js .pcard > * { opacity: 1; translate: none; }
+  .fthumb img, .pimg img { transform: scale(1.12) !important; }
+  .finside { transition: none; }
 }

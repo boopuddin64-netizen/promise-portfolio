@@ -84,33 +84,58 @@
     </div>
 
     <div class="folders">
-      <a class="folder reveal" href="software.html">
+      <article class="folder reveal" id="card-software">
         <div class="fbody">
           <div class="fcount"><span class="num-big" data-count="5">5</span><span class="unit">Projects</span></div>
-          <h3>Software</h3>
+          <h3><a class="ftitle" href="software.html">Software</a></h3>
           <p>Apps and websites I design, build and launch, from booking and repair platforms to planning tools.</p>
-          <div class="tags"><span class="tag">TrimSlot</span><span class="tag">Fixhub</span><span class="tag">docmind</span><span class="tag">Mini-grid simulator</span><span class="tag">PROLED website</span></div>
-          <p class="fopen">Open software →</p>
+          <button class="ftoggle" type="button" aria-expanded="false" aria-controls="inside-software"><span>What's inside</span><span class="ftog-icon" aria-hidden="true">+</span></button>
+          <div class="finside" id="inside-software"><div class="finner">
+            <ul>
+              <li>TrimSlot, a barber booking app (controlled launch)</li>
+              <li>Fixhub, repair requests and quotes</li>
+              <li>docmind, scan to reminders</li>
+              <li>Mini-grid EPC simulator</li>
+              <li>PROLED website</li>
+            </ul>
+          </div></div>
+          <a class="fopen" href="software.html">Open software →</a>
         </div>
-      </a>
-      <a class="folder reveal" href="engineering.html" style="--d:120ms">
+      </article>
+      <article class="folder reveal" id="card-engineering" style="--d:120ms">
         <div class="fbody">
           <div class="fthumb"><img src="assets/img/water-heater-2.jpg" alt="SOLWAH solar water heater installed on a metal roof" loading="lazy" width="1000" height="1250"></div>
           <div class="fcount"><span class="num-big" data-count="3">3</span><span class="unit">Focus areas</span></div>
-          <h3>Engineering and founder</h3>
+          <h3><a class="ftitle" href="engineering.html">Engineering and founder</a></h3>
           <p>Solar installations, electrical and industrial control, and PROLED Engineering Services.</p>
-          <p class="fopen">Open engineering →</p>
+          <button class="ftoggle" type="button" aria-expanded="false" aria-controls="inside-engineering"><span>What's inside</span><span class="ftog-icon" aria-hidden="true">+</span></button>
+          <div class="finside" id="inside-engineering"><div class="finner">
+            <ul>
+              <li>Solar installations, site and technical engineering</li>
+              <li>Electrical and industrial control</li>
+              <li>Instrumentation and calibration</li>
+              <li>PROLED Engineering Services, as director</li>
+            </ul>
+          </div></div>
+          <a class="fopen" href="engineering.html">Open engineering →</a>
         </div>
-      </a>
-      <a class="folder reveal" href="business.html" style="--d:240ms">
+      </article>
+      <article class="folder reveal" id="card-business" style="--d:240ms">
         <div class="fbody">
           <div class="fthumb"><img src="assets/img/grilled-chicken.jpg" alt="Whole chicken pieces grilling over charcoal" loading="lazy" width="1000" height="1250"></div>
           <div class="fcount"><span class="num-big" data-count="2">2</span><span class="unit">Businesses</span></div>
-          <h3>Business</h3>
+          <h3><a class="ftitle" href="business.html">Business</a></h3>
           <p>Smoked and Spicy, a grilling and smoking business, and a broiler poultry business.</p>
-          <p class="fopen">Open business →</p>
+          <button class="ftoggle" type="button" aria-expanded="false" aria-controls="inside-business"><span>What's inside</span><span class="ftog-icon" aria-hidden="true">+</span></button>
+          <div class="finside" id="inside-business"><div class="finner">
+            <ul>
+              <li>Smoked and Spicy, grilling and smoking</li>
+              <li>Broiler poultry, from rearing to sale</li>
+            </ul>
+          </div></div>
+          <a class="fopen" href="business.html">Open business →</a>
         </div>
-      </a>
+      </article>
     </div>
   </div>
 </section>
