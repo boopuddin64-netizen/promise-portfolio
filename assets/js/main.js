@@ -8,28 +8,9 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* Scroll progress bar + timeline fill */
+  /* Scroll progress and timeline are updated by the shared animation-frame loop below. */
   var tl = document.querySelector('.tl');
-
-  function onScroll() {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var p = max > 0 ? window.scrollY / max : 0;
-    root.style.setProperty('--p', p.toFixed(4));
-
-    if (tl && !reduce) {
-      var r = tl.getBoundingClientRect();
-      var start = window.innerHeight * 0.65;
-      var fill = (start - r.top) / r.height;
-      fill = Math.min(1, Math.max(0, fill));
-      tl.style.setProperty('--tl', fill.toFixed(3));
-    }
-  }
-  if (!reduce) {
-    window.addEventListener('scroll', onScroll, { passive: true });
-  } else if (tl) {
-    tl.style.setProperty('--tl', '1');
-  }
-  onScroll();
+  if (reduce && tl) tl.style.setProperty('--tl', '1');
 
   /* Floating nav: glider follows hover, focus and the current page */
   var pill = document.querySelector('.pill');
@@ -148,6 +129,20 @@
     if (!queued) { queued = true; requestAnimationFrame(runTickers); }
   };
   var addTicker = function (fn) { tickers.push(fn); fn(); };
+
+  /* Keep scroll-linked UI in one animation-frame pass instead of separate scroll handlers. */
+  addTicker(function () {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = max > 0 ? window.scrollY / max : 0;
+    root.style.setProperty('--p', progress.toFixed(4));
+    if (tl && !reduce) {
+      var rect = tl.getBoundingClientRect();
+      var start = window.innerHeight * 0.65;
+      var fill = rect.height > 0 ? (start - rect.top) / rect.height : 0;
+      tl.style.setProperty('--tl', clamp(fill, 0, 1).toFixed(3));
+    }
+  });
+
   window.addEventListener('scroll', tick, { passive: true });
   window.addEventListener('resize', tick);
 
@@ -199,7 +194,7 @@
   /* Image parallax inside frames: the photo moves a little, the frame stays still.
      All reads happen first, then all writes, so the browser lays out once per frame. */
   var parImgs = document.querySelectorAll('.fthumb img, .pimg img');
-  if (parImgs.length && !reduce) {
+  if (parImgs.length && !reduce && !small) {
     parImgs.forEach(function (img) { watchVis(img.parentElement); });
     addTicker(function () {
       var vh = window.innerHeight;
@@ -273,7 +268,7 @@
   /* Sweep: PORTFOLIO slides across while the band scrolls past, and the background turns light */
   var sweep = document.querySelector('[data-sweep]');
   var sweepWord = document.querySelector('[data-sweep-word]');
-  if (sweep && sweepWord && !reduce) {
+  if (sweep && sweepWord && !reduce && !small) {
     var stage = sweep.querySelector('.sweep-stage');
     var wordW = 0;
     var measure = function () { wordW = sweepWord.offsetWidth; };
@@ -319,7 +314,7 @@
       }, { threshold: 0.3 });
       io.observe(scatter);
     }
-    if (!reduce) {
+    if (!reduce && !small) {
       watchVis(scatter);
       var cards = scatter.querySelectorAll('.scat');
       var drift = function () {
