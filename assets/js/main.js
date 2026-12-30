@@ -139,7 +139,7 @@
       var rect = tl.getBoundingClientRect();
       var start = window.innerHeight * 0.65;
       var fill = rect.height > 0 ? (start - rect.top) / rect.height : 0;
-      tl.style.setProperty('--tl', clamp(fill, 0, 1).toFixed(3));
+      tl.style.setProperty('--tl', Math.min(1, Math.max(0, fill)).toFixed(3));
     }
   });
 
