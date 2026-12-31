@@ -437,9 +437,9 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .design-card h3 { font-size: 22px; }
 .design-card p { color: var(--soft); font-size: 15px; }
 .screens { display: grid; gap: 16px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-.screens .slot { aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; position: relative; background: #131A24; }
+.screens .slot { margin: 0; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; position: relative; background: #131A24; }
 .screens .slot img { width: 100%; height: 100%; object-fit: cover; }
-.screens .slot:has(.ph) { aspect-ratio: 4 / 3; }
+
 .screens .ph { background: repeating-linear-gradient(135deg, #131A24 0 14px, #18212D 14px 28px); border-color: #2A3342; color: var(--soft); }
 .screens .ph strong { color: #fff; }
 .skills { display: grid; gap: 20px; margin-top: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
@@ -653,3 +653,7 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
   .pill { gap: 0; padding: 4px; }
   .pill a { padding: 8px 8px; font-size: 13px; }
 }
+.screens figcaption { position: absolute; left: 12px; bottom: 12px; font-size: 13px; color: #fff; background: rgba(13, 17, 23, .72); padding: 5px 10px; border-radius: 999px; }
+.plinks { margin-top: auto; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.plinks a { color: var(--blue-deep); font-weight: 700; text-decoration: none; }
+.plinks a:hover { text-decoration: underline; }
