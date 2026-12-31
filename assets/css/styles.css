@@ -254,7 +254,7 @@ button { font: inherit; }
 .bigword {
   position: absolute; left: 0; right: 0; top: 40%; z-index: 0; margin: 0;
   font-family: "Syne", system-ui, sans-serif; font-weight: 800;
-  font-size: clamp(84px, 19vw, 280px); line-height: .9; letter-spacing: -.02em;
+  font-size: clamp(64px, 11vw, 170px); line-height: .9; letter-spacing: -.02em;
   white-space: nowrap; text-align: center; color: rgba(255, 255, 255, .07);
   pointer-events: none; will-change: transform;
 }
@@ -368,7 +368,7 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .js .pcard.in .pbody > .tags { transition-delay: .26s; }
 
 /* Image parallax: the photo sits inside a slightly larger scale so it can move in its frame */
-.fthumb img, .pimg img { transform: scale(1.12); }
+.fthumb img, .pimg img { transform: scale(1.12); will-change: transform; }
 .is-off .hero-bg, .is-off .ticker-track { animation-play-state: paused; }
 
 @media (max-width: 640px) {
@@ -587,7 +587,7 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
     box-shadow: 0 14px 30px rgba(0, 153, 255, .4);
   }
   .foot { padding-bottom: 110px; }
-  .bigword { font-size: 34vw; }
+  .bigword { font-size: 24vw; }
   .pager { padding: 26px 0; }
 }
 
@@ -633,7 +633,7 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .sweep-word {
   position: absolute; top: 50%; left: 0; margin: 0; white-space: nowrap; will-change: transform;
   translate: 0 -50%; font-family: "Syne", system-ui, sans-serif; font-weight: 800;
-  font-size: clamp(110px, 24vw, 340px); line-height: 1; color: #fff; mix-blend-mode: difference;
+  font-size: clamp(90px, 16vw, 230px); line-height: 1; color: #fff;
 }
 @media (max-width: 640px) {
   .sweep { height: 110vh; }

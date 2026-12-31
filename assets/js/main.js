@@ -174,9 +174,11 @@
     watchVis(hero, function (on) { hero.classList.toggle('is-off', !on); });
     var tickerEl = document.querySelector('.ticker');
     if (tickerEl) watchVis(tickerEl, function (on) { tickerEl.classList.toggle('is-off', !on); });
+    var heroH = Math.max(1, hero.offsetHeight);
+    window.addEventListener('resize', function () { heroH = Math.max(1, hero.offsetHeight); });
     addTicker(function () {
       if (hero._vis === false) return;
-      var h = Math.max(1, hero.offsetHeight);
+      var h = heroH;
       var y = Math.min(window.scrollY, h * 1.2);
       var p = clamp(window.scrollY / h, 0, 1);
       if (heroBg) heroBg.style.translate = '0 ' + (y * 0.22 * amp).toFixed(1) + 'px';
@@ -184,8 +186,7 @@
       if (heroPortrait) heroPortrait.style.translate = '0 ' + (y * 0.10 * amp).toFixed(1) + 'px';
       if (heroGrid) heroGrid.style.opacity = clamp(1 - (p - 0.55) / 0.4, 0, 1).toFixed(3);
       if (heroWord) {
-        var k = 1 + 0.12 * p;
-        heroWord.style.transform = 'translate3d(0,' + (y * 0.61 * amp).toFixed(1) + 'px,0) scale(' + k.toFixed(3) + ')';
+        heroWord.style.transform = 'translate3d(0,' + (y * 0.61 * amp).toFixed(1) + 'px,0)';
         heroWord.style.opacity = clamp(1 - (p - 0.4) / 0.5, 0, 1).toFixed(3);
       }
     });
