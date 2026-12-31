@@ -666,3 +666,12 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .install { margin: 0; }
 .install img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
 .install figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+/* paired installation cards */
+.job-grid { display: grid; gap: 22px; margin-top: 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.job-pair { margin: 0; }
+.pair-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair-imgs figure { margin: 0; }
+.pair-imgs img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.pair-imgs figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.job-title { font-size: 16px; margin: 10px 0 0; }
