@@ -660,3 +660,9 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 
 /* certificate images in the portfolio tab */
 .pitem .cert { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:12px; }
+
+/* installations gallery on the engineering page */
+.installs { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.install { margin: 0; }
+.install img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+.install figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
