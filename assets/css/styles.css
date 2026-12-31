@@ -657,3 +657,6 @@ html:not(.js) .scatter, .js .scatter.in { --on: 1; }
 .plinks { margin-top: auto; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .plinks a { color: var(--blue-deep); font-weight: 700; text-decoration: none; }
 .plinks a:hover { text-decoration: underline; }
+
+/* certificate images in the portfolio tab */
+.pitem .cert { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:12px; }
